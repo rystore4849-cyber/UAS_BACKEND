@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="id" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuickDrop — Berbagi Materi, Tanpa Repot</title>
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Bootstrap Icons -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ── Design Tokens ─────────────────────────────────────── */
+    :root {
+      --bg-base:      #0d0f14;
+      --bg-surface:   #161921;
+      --bg-card:      #1c2030;
+      --bg-card-hover:#212638;
+      --accent:       #5b7cfa;         /* electric indigo */
+      --accent-glow:  rgba(91,124,250,.25);
+      --accent-dim:   #3d59d4;
+      --success:      #34d399;
+      --warning:      #fbbf24;
+      --danger:       #f87171;
+      --text-primary: #e8eaf0;
+      --text-muted:   #6b7280;
+      --text-dim:     #9ca3af;
+      --border:       rgba(255,255,255,.07);
+      --border-accent:rgba(91,124,250,.35);
+      --radius-sm:    6px;
+      --radius-md:    12px;
+      --radius-lg:    18px;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-body:    'Inter', sans-serif;
+      --font-mono:    'JetBrains Mono', monospace;
+    }
+
+    /* ── Base ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    /* ── Scrollbar ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* ── Utility ────────────────────────────────────────────── */
+    .font-display { font-family: var(--font-display); }
+    .font-mono    { font-family: var(--font-mono); }
+    .text-accent  { color: var(--accent) !important; }
+    .text-muted-custom { color: var(--text-muted) !important; }
+
+    /* ── Navbar ─────────────────────────────────────────────── */
+    .qd-navbar {
+      background: rgba(13,15,20,.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      padding: .875rem 0;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .qd-brand {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.35rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      letter-spacing: -.3px;
+    }
+
+    .qd-brand-icon {
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-size: .9rem;
+      color: #fff;
+      box-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .qd-brand span.dot { color: var(--accent); }
+
+    #user-badge {
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      color: var(--text-dim);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: .3rem .75rem;
+      border-radius: 999px;
+    }
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: .875rem;
+      padding: .5rem 1.25rem;
+      border-radius: var(--radius-sm);
+      transition: background .2s, box-shadow .2s, transform .15s;
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-dim);
+      color: #fff;
+      box-shadow: 0 0 18px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: .875rem;
+      padding: .5rem 1.25rem;
+      border-radius: var(--radius-sm);
+      transition: border-color .2s, color .2s, background .2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .btn-danger-soft {
+      background: rgba(248,113,113,.1);
+      color: var(--danger);
+      border: 1px solid rgba(248,113,113,.2);
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: .8rem;
+      padding: .35rem .9rem;
+      border-radius: var(--radius-sm);
+      transition: background .2s;
+    }
+
+    .btn-danger-soft:hover {
+      background: rgba(248,113,113,.2);
+      color: var(--danger);
+    }
+
+    .btn-download {
+      background: rgba(91,124,250,.12);
+      color: var(--accent);
+      border: 1px solid var(--border-accent);
+      font-family: var(--font-mono);
+      font-size: .78rem;
+      font-weight: 500;
+      padding: .3rem .75rem;
+      border-radius: var(--radius-sm);
+      transition: background .2s, box-shadow .2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      white-space: nowrap;
+    }
+
+    .btn-download:hover {
+      background: rgba(91,124,250,.22);
+      color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* ── Cards ───────────────────────────────────────────────── */
+    .qd-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+    }
+
+    /* ── Form Controls ───────────────────────────────────────── */
+    .qd-form-control {
+      background: var(--bg-surface) !important;
+      border: 1px solid var(--border) !important;
+      color: var(--text-primary) !important;
+      font-family: var(--font-body);
+      font-size: .9rem;
+      border-radius: var(--radius-sm) !important;
+      padding: .6rem .9rem;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .qd-form-control:focus {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 0 3px var(--accent-glow) !important;
+      outline: none;
+    }
+
+    .qd-form-control::placeholder { color: var(--text-muted); }
+
+    .qd-label {
+      font-family: var(--font-display);
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      letter-spacing: .05em;
+      text-transform: uppercase;
+      margin-bottom: .4rem;
+      display: block;
+    }
+
+    .form-check-input:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* ── Auth Section ────────────────────────────────────────── */
+    #section-auth {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .auth-wrapper { width: 100%; max-width: 420px; }
+
+    .auth-headline {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -.5px;
+      line-height: 1.2;
+      margin-bottom: .4rem;
+    }
+
+    /* ── Tab Pills (Auth) ────────────────────────────────────── */
+    .auth-tabs {
+      display: flex;
+      gap: .35rem;
+      background: var(--bg-surface);
+      border-radius: var(--radius-sm);
+      padding: .3rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: .45rem;
+      border-radius: 4px;
+      font-family: var(--font-display);
+      font-size: .875rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      transition: background .2s, color .2s;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 10px var(--accent-glow);
+    }
+
+    /* ── Page Tab Navigation ─────────────────────────────────── */
+    .qd-nav-tabs {
+      display: flex;
+      gap: .25rem;
+      padding-bottom: .5rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.75rem;
+    }
+
+    .qd-nav-tab {
+      font-family: var(--font-display);
+      font-size: .875rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: .5rem 1rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: color .2s, background .2s;
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+    }
+
+    .qd-nav-tab:hover { color: var(--text-primary); background: var(--bg-card); }
+
+    .qd-nav-tab.active {
+      color: var(--accent);
+      background: rgba(91,124,250,.1);
+    }
+
+    /* ── Section Wrappers ────────────────────────────────────── */
+    #section-app {
+      padding: 2rem 0 4rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+
+    .section-title .count-badge {
+      font-family: var(--font-mono);
+      font-size: .7rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: .1rem .5rem;
+      border-radius: 999px;
+    }
+
+    /* ── Upload Card ─────────────────────────────────────────── */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .25s, background .25s;
+      background: var(--bg-surface);
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(91,124,250,.05);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-zone-icon {
+      font-size: 2rem;
+      color: var(--text-muted);
+      margin-bottom: .5rem;
+      display: block;
+    }
+
+    .upload-zone-hint {
+      font-size: .8rem;
+      color: var(--text-muted);
+    }
+
+    #file-chosen {
+      font-family: var(--font-mono);
+      font-size: .8rem;
+      color: var(--accent);
+      margin-top: .5rem;
+      min-height: 1.2em;
+    }
+
+    /* ── Progress Bar ────────────────────────────────────────── */
+    .upload-progress {
+      height: 4px;
+      background: var(--bg-surface);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: .75rem;
+    }
+
+    .upload-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width .3s;
+    }
+
+    /* ── File Grid (Public) ──────────────────────────────────── */
+    #public-files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .file-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.25rem 1rem;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      display: flex;
+      flex-direction: column;
+      gap: .65rem;
+    }
+
+    .file-card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.3);
+    }
+
+    .file-card-ext {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: .65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .file-card-header { display: flex; align-items: center; gap: .75rem; }
+
+    .file-card-title {
+      font-family: var(--font-display);
+      font-size: .95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-card-desc {
+      font-size: .825rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      flex-grow: 1;
+    }
+
+    .file-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      padding-top: .65rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .file-card-uploader {
+      font-family: var(--font-mono);
+      font-size: .73rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    /* ── My Files Table ──────────────────────────────────────── */
+    .qd-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 .4rem;
+    }
+
+    .qd-table thead th {
+      font-family: var(--font-display);
+      font-size: .75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--text-muted);
+      padding: .5rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qd-table tbody tr {
+      background: var(--bg-card);
+      transition: background .15s;
+    }
+
+    .qd-table tbody tr:hover { background: var(--bg-card-hover); }
+
+    .qd-table td {
+      padding: .85rem 1rem;
+      vertical-align: middle;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qd-table td:first-child {
+      border-left: 1px solid var(--border);
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    }
+
+    .qd-table td:last-child {
+      border-right: 1px solid var(--border);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      text-align: right;
+    }
+
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: .72rem;
+      font-weight: 500;
+      padding: .2rem .6rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: .3rem;
+    }
+
+    .status-public {
+      background: rgba(52,211,153,.12);
+      color: var(--success);
+      border: 1px solid rgba(52,211,153,.2);
+    }
+
+    .status-private {
+      background: rgba(251,191,36,.1);
+      color: var(--warning);
+      border: 1px solid rgba(251,191,36,.18);
+    }
+
+    /* ── Toast ───────────────────────────────────────────────── */
+    #toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+      pointer-events: none;
+    }
+
+    .qd-toast {
+      pointer-events: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: .85rem 1.25rem;
+      font-size: .875rem;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      min-width: 280px;
+      max-width: 360px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.4);
+      animation: toastIn .25s ease forwards;
+    }
+
+    .qd-toast.success { border-left: 3px solid var(--success); }
+    .qd-toast.error   { border-left: 3px solid var(--danger);  }
+    .qd-toast.info    { border-left: 3px solid var(--accent);  }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(20px); }
+      to   { opacity: 1; transform: translateX(0);    }
+    }
+
+    /* ── Empty State ─────────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state i {
+      font-size: 2.5rem;
+      opacity: .4;
+      display: block;
+      margin-bottom: .75rem;
+    }
+
+    .empty-state p {
+      font-size: .875rem;
+      margin: 0;
+    }
+
+    /* ── Skeleton Loader ─────────────────────────────────────── */
+    @keyframes shimmer {
+      0%   { background-position: -600px 0; }
+      100% { background-position: 600px 0; }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg,
+        var(--bg-card) 25%,
+        var(--bg-card-hover) 37%,
+        var(--bg-card) 63%
+      );
+      background-size: 1200px 100%;
+      animation: shimmer 1.4s infinite linear;
+      border-radius: var(--radius-sm);
+    }
+
+    .skeleton-card {
+      height: 160px;
+      border-radius: var(--radius-md);
+    }
+
+    /* ── Divider ─────────────────────────────────────────────── */
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 2.5rem 0;
+    }
+
+    /* ── Responsive ──────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      #public-files-grid {
+        grid-template-columns: 1fr;
+      }
+      .auth-headline { font-size: 1.5rem; }
+      .qd-card { padding: 1.25rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ════════════════════════════════════════════════════════
+       NAVBAR
+  ════════════════════════════════════════════════════════ -->
+  <nav class="qd-navbar">
+    <div class="container d-flex align-items-center justify-content-between">
+      <a class="qd-brand" href="#">
+        <div class="qd-brand-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+        Quick<span class="dot">Drop</span>
+      </a>
+
+      <div class="d-flex align-items-center gap-2">
+        <!-- State: LOGGED IN -->
+        <div id="nav-logged-in" class="d-none d-flex align-items-center gap-2">
+          <span id="user-badge">
+            <i class="bi bi-person-circle me-1"></i>
+            <span id="nav-username">—</span>
+          </span>
+          <button class="btn-danger-soft" onclick="logout()">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </div>
+
+        <!-- State: LOGGED OUT -->
+        <div id="nav-logged-out" class="d-none">
+          <button class="btn-accent" onclick="showAuthSection()">
+            <i class="bi bi-person me-1"></i>Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ════════════════════════════════════════════════════════
+       SECTION: AUTH (Login / Register)
+  ════════════════════════════════════════════════════════ -->
+  <section id="section-auth" class="d-none">
+    <div class="auth-wrapper">
+
+      <p class="text-muted-custom font-mono mb-1" style="font-size:.8rem;">
+        <i class="bi bi-lightning-charge-fill text-accent me-1"></i>QUICKDROP
+      </p>
+      <h1 class="auth-headline">
+        Berbagi materi,<br>tanpa repot.
+      </h1>
+      <p class="text-muted-custom mb-4" style="font-size:.875rem;">
+        Upload, kelola, dan bagikan file Anda dalam hitungan detik.
+      </p>
+
+      <div class="qd-card">
+        <!-- Tab Switcher -->
+        <div class="auth-tabs">
+          <button id="tab-login"    class="auth-tab-btn active" onclick="switchAuthTab('login')">
+            <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+          </button>
+          <button id="tab-register" class="auth-tab-btn"        onclick="switchAuthTab('register')">
+            <i class="bi bi-person-plus me-1"></i>Daftar
+          </button>
+        </div>
+
+        <!-- ── Login Form ── -->
+        <form id="form-login" onsubmit="login(event)" novalidate>
+          <div class="mb-3">
+            <label class="qd-label">Email atau Username</label>
+            <input id="login-identifier" type="text" class="qd-form-control w-100"
+              placeholder="email@kamu.com" autocomplete="username" />
+          </div>
+          <div class="mb-4">
+            <label class="qd-label">Password</label>
+            <input id="login-password" type="password" class="qd-form-control w-100"
+              placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button type="submit" id="btn-login" class="btn-accent w-100">
+            <span id="btn-login-text">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Masuk
+            </span>
+            <span id="btn-login-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+          </button>
+        </form>
+
+        <!-- ── Register Form ── -->
+        <form id="form-register" class="d-none" onsubmit="register(event)" novalidate>
+          <div class="mb-3">
+            <label class="qd-label">Username</label>
+            <input id="reg-username" type="text" class="qd-form-control w-100"
+              placeholder="johndoe" autocomplete="username" />
+          </div>
+          <div class="mb-3">
+            <label class="qd-label">Email</label>
+            <input id="reg-email" type="email" class="qd-form-control w-100"
+              placeholder="email@kamu.com" autocomplete="email" />
+          </div>
+          <div class="mb-4">
+            <label class="qd-label">Password <span style="color:var(--text-muted);font-weight:400;text-transform:none;">(min. 6 karakter)</span></label>
+            <input id="reg-password" type="password" class="qd-form-control w-100"
+              placeholder="••••••••" autocomplete="new-password" />
+          </div>
+          <button type="submit" id="btn-register" class="btn-accent w-100">
+            <span id="btn-register-text">
+              <i class="bi bi-person-plus me-1"></i>Buat Akun
+            </span>
+            <span id="btn-register-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+          </button>
+        </form>
+      </div><!-- /.qd-card -->
+
+    </div><!-- /.auth-wrapper -->
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       SECTION: APP (Dashboard + Daftar File)
+  ════════════════════════════════════════════════════════ -->
+  <section id="section-app" class="d-none">
+    <div class="container">
+
+      <!-- ── Page Tabs ── -->
+      <div class="qd-nav-tabs">
+        <button class="qd-nav-tab active" id="tab-public" onclick="switchTab('public')">
+          <i class="bi bi-globe2"></i> Materi Publik
+          <span class="count-badge" id="tab-public-count">—</span>
+        </button>
+        <button class="qd-nav-tab d-none" id="tab-mine" onclick="switchTab('mine')">
+          <i class="bi bi-folder2-open"></i> Materi Saya
+          <span class="count-badge" id="tab-mine-count">—</span>
+        </button>
+        <button class="qd-nav-tab d-none" id="tab-upload" onclick="switchTab('upload')">
+          <i class="bi bi-cloud-arrow-up"></i> Upload
+        </button>
+      </div>
+
+      <!-- ── Pane: Public Files ── -->
+      <div id="pane-public">
+        <div class="section-title">
+          <i class="bi bi-globe2 text-accent"></i>
+          Materi Publik
+          <span class="count-badge" id="public-count-badge">memuat…</span>
+        </div>
+        <div id="public-files-grid">
+          <!-- Skeleton placeholders saat loading -->
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+
+      <!-- ── Pane: My Files ── -->
+      <div id="pane-mine" class="d-none">
+        <div class="section-title">
+          <i class="bi bi-folder2-open text-accent"></i>
+          Materi Saya
+          <span class="count-badge" id="mine-count-badge">memuat…</span>
+        </div>
+        <div id="my-files-wrapper">
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+
+      <!-- ── Pane: Upload ── -->
+      <div id="pane-upload" class="d-none">
+        <div class="row justify-content-center">
+          <div class="col-lg-7 col-xl-6">
+            <div class="section-title">
+              <i class="bi bi-cloud-arrow-up text-accent"></i>
+              Upload Materi Baru
+            </div>
+            <div class="qd-card">
+              <form id="form-upload" onsubmit="uploadFile(event)" novalidate>
+
+                <!-- Drop Zone -->
+                <div class="mb-4">
+                  <label class="qd-label">File</label>
+                  <div class="upload-zone" id="upload-zone">
+                    <input type="file" id="upload-file-input"
+                      accept=".pdf,.docx,.xlsx,.pptx,.zip,.rar,.png,.jpg"
+                      onchange="onFileChosen(event)" />
+                    <i class="bi bi-cloud-arrow-up upload-zone-icon"></i>
+                    <div style="font-family:var(--font-display);font-size:.9rem;font-weight:600;">
+                      Klik atau seret file ke sini
+                    </div>
+                    <div class="upload-zone-hint">
+                      PDF · DOCX · XLSX · PPTX · ZIP · RAR · PNG · JPG &nbsp;·&nbsp; Maks. 15 MB
+                    </div>
+                  </div>
+                  <div id="file-chosen"></div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="qd-label">Judul <span style="color:var(--danger);">*</span></label>
+                  <input id="upload-title" type="text" class="qd-form-control w-100"
+                    placeholder="contoh: Modul Struktur Data Sem. 3" />
+                </div>
+
+                <div class="mb-3">
+                  <label class="qd-label">Deskripsi <span style="color:var(--text-muted);font-weight:400;text-transform:none;">(opsional)</span></label>
+                  <textarea id="upload-desc" class="qd-form-control w-100" rows="3"
+                    placeholder="Jelaskan isi atau konteks materi ini…"></textarea>
+                </div>
+
+                <div class="mb-4">
+                  <div class="form-check form-switch" style="padding-left:2.5em;">
+                    <input class="form-check-input" type="checkbox" id="upload-public" checked />
+                    <label class="form-check-label" for="upload-public"
+                      style="font-size:.875rem;color:var(--text-dim);">
+                      Jadikan materi ini <strong style="color:var(--text-primary);">publik</strong>
+                      (terlihat oleh semua orang)
+                    </label>
+                  </div>
+                </div>
+
+                <div class="upload-progress mb-3">
+                  <div class="upload-progress-bar" id="upload-progress-bar"></div>
+                </div>
+
+                <button type="submit" id="btn-upload" class="btn-accent w-100">
+                  <span id="btn-upload-text">
+                    <i class="bi bi-cloud-arrow-up me-1"></i>Upload Sekarang
+                  </span>
+                  <span id="btn-upload-spinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+                </button>
+
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.container -->
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════
+       TOAST CONTAINER
+  ════════════════════════════════════════════════════════ -->
+  <div id="toast-container"></div>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- App Logic -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
